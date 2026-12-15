@@ -1065,11 +1065,15 @@ public final class RaftCorePlugin extends JavaPlugin implements Listener, Comman
                 msg(sender, "Could not reset " + name + ". Check the server console.");
             }
         }
-        resetState.set("completed", true);
-        resetState.set("completed-at", LocalDateTime.now().toString());
-        resetState.set("worlds", worlds);
-        saveYaml(resetState, "reset-state.yml");
-        msg(sender, "One-time reset finished. Successfully reset: " + reset + ". Protected worlds were not touched.");
+        if (reset > 0) {
+            resetState.set("completed", true);
+            resetState.set("completed-at", LocalDateTime.now().toString());
+            resetState.set("worlds", worlds);
+            saveYaml(resetState, "reset-state.yml");
+        }
+        msg(sender, "One-time reset finished. Successfully reset: " + reset
+                + ". Protected worlds were not touched."
+                + (reset == 0 ? " No reset was completed; you can review the configuration and try again." : ""));
     }
 
     private void copyDirectory(Path source, Path target) throws IOException {
@@ -1143,7 +1147,14 @@ public final class RaftCorePlugin extends JavaPlugin implements Listener, Comman
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        Snapshot snapshot = pendingRestores.get(event.getPlayer().getUniqueId());
+        UUID id = event.getPlayer().getUniqueId();
+        Location returnLocation = pendingRespawnReturns.remove(id);
+        if (returnLocation != null) {
+            Bukkit.getScheduler().runTask(this, () -> {
+                if (event.getPlayer().isOnline()) event.getPlayer().teleport(returnLocation);
+            });
+        }
+        Snapshot snapshot = pendingRestores.get(id);
         if (snapshot != null) Bukkit.getScheduler().runTask(this, () -> restorePlayer(event.getPlayer(), snapshot));
     }
 
