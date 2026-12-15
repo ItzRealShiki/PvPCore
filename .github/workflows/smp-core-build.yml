@@ -1,0 +1,42 @@
+name: SMP Core Build
+on:
+  push:
+    branches: [feature/raftcore-standalone]
+    paths:
+      - 'smp-core/**'
+      - '.github/workflows/smp-core-build.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'smp-core/**'
+      - '.github/workflows/smp-core-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build SMP Core
+        run: mvn -B -f smp-core/pom.xml clean package
+      - name: Verify standalone plugin metadata
+        run: |
+          test -f smp-core/target/SMP-Core-0.1.0.jar
+          jar tf smp-core/target/SMP-Core-0.1.0.jar | grep -q 'de/smpcore/SMPCorePlugin.class'
+          jar tf smp-core/target/SMP-Core-0.1.0.jar | grep -q 'plugin.yml'
+      - name: Upload SMP Core JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: SMP-Core-0.1.0
+          path: smp-core/target/SMP-Core-0.1.0.jar
+          if-no-files-found: error
