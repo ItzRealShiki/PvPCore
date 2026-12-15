@@ -1,0 +1,37 @@
+# SMP Core 0.1.0 - all player-facing messages are in English.
+guilds:
+  create-cost: 5000.0
+  max-members: 20
+
+dungeons:
+  # Dungeons create their own flat world only when a player starts a run.
+  rewards:
+    easy:
+      money: 250.0
+      rubies: 10.0
+    normal:
+      money: 500.0
+      rubies: 20.0
+    hard:
+      money: 1000.0
+      rubies: 40.0
+
+worth:
+  # Price per item in Money. Add uppercase Bukkit material names here.
+  prices:
+    WHEAT: 2.0
+    CARROT: 2.5
+    POTATO: 2.5
+    BEETROOT: 3.0
+    MELON_SLICE: 1.0
+    PUMPKIN: 8.0
+    SUGAR_CANE: 1.5
+    NETHER_WART: 5.0
+    IRON_INGOT: 12.0
+    GOLD_INGOT: 18.0
+    DIAMOND: 100.0
+
+world-reset:
+  # SAFETY: disabled by default. Only explicitly listed secondary NORMAL worlds may be reset.
+  enabled: false
+  worlds: []
