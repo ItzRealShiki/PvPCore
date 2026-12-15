@@ -1,0 +1,42 @@
+name: RaftCore Build
+on:
+  push:
+    branches: [feature/raftcore-standalone]
+    paths:
+      - 'raftcore/**'
+      - '.github/workflows/raftcore-build.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'raftcore/**'
+      - '.github/workflows/raftcore-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Build RaftCore
+        run: mvn -B -f raftcore/pom.xml clean package
+      - name: Verify standalone plugin metadata
+        run: |
+          test -f raftcore/target/RaftCore-0.1.0.jar
+          jar tf raftcore/target/RaftCore-0.1.0.jar | grep -q 'de/raftcore/RaftCorePlugin.class'
+          jar tf raftcore/target/RaftCore-0.1.0.jar | grep -q 'plugin.yml'
+      - name: Upload RaftCore JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: RaftCore-0.1.0
+          path: raftcore/target/RaftCore-0.1.0.jar
+          if-no-files-found: error
