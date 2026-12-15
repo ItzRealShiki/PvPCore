@@ -792,6 +792,10 @@ public final class RaftCorePlugin extends JavaPlugin implements Listener, Comman
             }
             int team = match.teams.getOrDefault(player.getUniqueId(), -1);
             match.alive.remove(player.getUniqueId());
+            matchByPlayer.remove(player.getUniqueId());
+            Snapshot snapshot = match.snapshots.remove(player.getUniqueId());
+            match.teams.remove(player.getUniqueId());
+            restorePlayer(player, snapshot);
             msg(player, "You left the guild duel.");
             checkMatchEnd(match, team);
             return;
@@ -1022,7 +1026,11 @@ public final class RaftCorePlugin extends JavaPlugin implements Listener, Comman
             if (name == null || !name.matches("[A-Za-z0-9_-]{1,48}")
                     || name.equalsIgnoreCase(defaultWorld)
                     || name.equalsIgnoreCase("world_nether")
-                    || name.equalsIgnoreCase("world_the_end")) {
+                    || name.equalsIgnoreCase("world_the_end")
+                    || name.equalsIgnoreCase(defaultWorld + "_nether")
+                    || name.equalsIgnoreCase(defaultWorld + "_the_end")
+                    || name.toLowerCase(Locale.ROOT).endsWith("_nether")
+                    || name.toLowerCase(Locale.ROOT).endsWith("_the_end")) {
                 msg(sender, "Skipped protected or invalid world: " + name);
                 continue;
             }
@@ -1109,6 +1117,7 @@ public final class RaftCorePlugin extends JavaPlugin implements Listener, Comman
             int team = match.teams.getOrDefault(player.getUniqueId(), -1);
             match.alive.remove(player.getUniqueId());
             pendingRestores.put(player.getUniqueId(), match.snapshots.get(player.getUniqueId()));
+            matchByPlayer.remove(player.getUniqueId());
             Bukkit.getScheduler().runTask(this, () -> checkMatchEnd(match, team));
         }
 
@@ -1149,6 +1158,7 @@ public final class RaftCorePlugin extends JavaPlugin implements Listener, Comman
             pendingRestores.put(player.getUniqueId(), match.snapshots.get(player.getUniqueId()));
             match.alive.remove(player.getUniqueId());
             int team = match.teams.getOrDefault(player.getUniqueId(), -1);
+            matchByPlayer.remove(player.getUniqueId());
             Bukkit.getScheduler().runTask(this, () -> checkMatchEnd(match, team));
         }
     }
